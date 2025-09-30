@@ -80,6 +80,7 @@ class ScanState extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Clear logs
   void clearLogs() {
     logs.clear();
     notifyListeners();
