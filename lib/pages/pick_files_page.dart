@@ -23,7 +23,7 @@ class PickFilesPage extends StatelessWidget {
         sourceState.addFiles(files);
         scaffoldMessenger.showSnackBar(
           SnackBar(
-            duration: Duration(seconds: 1),
+            duration: Duration(milliseconds: 400),
             content: Text('Selected ${files.length} files'),
           ),
         );

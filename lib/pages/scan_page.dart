@@ -3,8 +3,21 @@ import 'package:provider/provider.dart';
 
 import '../models/scan_state.dart';
 
-class ScanPage extends StatelessWidget {
+class ScanPage extends StatefulWidget {
   const ScanPage({super.key});
+
+  @override
+  State<ScanPage> createState() => _ScanPageState();
+}
+
+class _ScanPageState extends State<ScanPage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<ScanState>().resetProgress();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

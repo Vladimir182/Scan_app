@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:test_app/models/log_state.dart';
 import '../models/scan_state.dart';
 
 class LogsPage extends StatelessWidget {
