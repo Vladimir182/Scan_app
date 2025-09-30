@@ -1,4 +1,4 @@
-# test_app
+# scan_app
 
 A new Flutter project.
 
