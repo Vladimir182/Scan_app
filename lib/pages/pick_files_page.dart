@@ -18,7 +18,11 @@ class PickFilesPage extends StatelessWidget {
     );
 
     if (result != null) {
-      final files = result.paths.whereType<String>().toList();
+      // On web you cannot get real filesystem paths; use file names or bytes.
+      final files = kIsWeb
+          ? result.files.map((f) => f.name).toList()
+          : result.paths.whereType<String>().toList();
+
       if (files.isNotEmpty) {
         sourceState.addFiles(files);
         scaffoldMessenger.showSnackBar(
