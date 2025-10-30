@@ -8,7 +8,6 @@ import '../models/source_state.dart';
 class PickFilesPage extends StatelessWidget {
   const PickFilesPage({super.key});
 
-  /// Pick files (all platforms)
   Future<void> pickFiles(BuildContext context) async {
     final sourceState = context.read<SourceState>();
     final scaffoldMessenger = ScaffoldMessenger.of(context);
@@ -18,7 +17,6 @@ class PickFilesPage extends StatelessWidget {
     );
 
     if (result != null) {
-      // On web you cannot get real filesystem paths; use file names or bytes.
       final files = kIsWeb
           ? result.files.map((f) => f.name).toList()
           : result.paths.whereType<String>().toList();
@@ -27,7 +25,7 @@ class PickFilesPage extends StatelessWidget {
         sourceState.addFiles(files);
         scaffoldMessenger.showSnackBar(
           SnackBar(
-            duration: Duration(milliseconds: 400),
+            duration: const Duration(milliseconds: 400),
             content: Text('Selected ${files.length} files'),
           ),
         );
@@ -35,7 +33,6 @@ class PickFilesPage extends StatelessWidget {
     }
   }
 
-  /// Pick folder (Windows only)
   Future<void> pickFolder(BuildContext context) async {
     final scaffoldMessenger = ScaffoldMessenger.of(context);
     if (kIsWeb || Platform.isAndroid) {
@@ -77,6 +74,17 @@ class PickFilesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selectedPaths = context.watch<SourceState>().selectedPaths;
+    final mediaQuery = MediaQuery.of(context);
+
+    final width = mediaQuery.size.width;
+    final isSmallScreen = width < 600; // phone
+    final isTablet = width >= 600 && width < 800; // tablet
+    final isDesktop = width >= 800; // desktop
+
+    final iconSize = isSmallScreen ? 30.0 : (isTablet ? 36.0 : 40.0);
+    final textSize = isSmallScreen ? 14.0 : (isTablet ? 15.0 : 16.0);
+    final buttonPadding = isSmallScreen ? 12.0 : (isTablet ? 14.0 : 16.0);
+    final spacing = isSmallScreen ? 10.0 : (isTablet ? 14.0 : 18.0);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -86,82 +94,106 @@ class PickFilesPage extends StatelessWidget {
         centerTitle: true,
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: EdgeInsets.all(buttonPadding),
         child: Column(
           children: [
-            // Cards for picking files or folders
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                Expanded(
-                  child: GestureDetector(
+            // --- адаптивний розподіл карток ---
+            if (isSmallScreen)
+              Column(
+                children: [
+                  _buildCardButton(
+                    context,
                     onTap: () => pickFiles(context),
-                    child: Card(
-                      color: Colors.teal[50],
-                      elevation: 3,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Column(
-                          children: const [
-                            Icon(
-                              Icons.insert_drive_file,
-                              size: 40,
-                              color: Colors.teal,
-                            ),
-                            SizedBox(height: 10),
-                            Text('Pick Files', textAlign: TextAlign.center),
-                          ],
-                        ),
-                      ),
-                    ),
+                    color: Colors.teal[50],
+                    icon: Icons.insert_drive_file,
+                    iconSize: iconSize,
+                    text: 'Pick Files',
+                    textSize: textSize,
                   ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: GestureDetector(
+                  SizedBox(height: spacing),
+                  _buildCardButton(
+                    context,
                     onTap: () => pickFolder(context),
-                    child: Card(
-                      color: Colors.blue[50],
-                      elevation: 3,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Column(
-                          children: const [
-                            Icon(
-                              Icons.folder_open,
-                              size: 40,
-                              color: Colors.blue,
-                            ),
-                            SizedBox(height: 10),
-                            Text(
-                              'Pick Folder (Windows)',
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
-                      ),
+                    color: Colors.blue[50],
+                    icon: Icons.folder_open,
+                    iconSize: iconSize,
+                    text: 'Pick Folder (Windows)',
+                    textSize: textSize,
+                  ),
+                ],
+              )
+            else if (isTablet)
+              Wrap(
+                spacing: spacing,
+                runSpacing: spacing,
+                children: [
+                  SizedBox(
+                    width: (width - spacing * 3) / 2,
+                    child: _buildCardButton(
+                      context,
+                      onTap: () => pickFiles(context),
+                      color: Colors.teal[50],
+                      icon: Icons.insert_drive_file,
+                      iconSize: iconSize,
+                      text: 'Pick Files',
+                      textSize: textSize,
                     ),
                   ),
-                ),
+                  SizedBox(
+                    width: (width - spacing * 3) / 2,
+                    child: _buildCardButton(
+                      context,
+                      onTap: () => pickFolder(context),
+                      color: Colors.blue[50],
+                      icon: Icons.folder_open,
+                      iconSize: iconSize,
+                      text: 'Pick Folder (Windows)',
+                      textSize: textSize,
+                    ),
+                  ),
+                ],
+              )
+            else // Desktop
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  Expanded(
+                    child: _buildCardButton(
+                      context,
+                      onTap: () => pickFiles(context),
+                      color: Colors.teal[50],
+                      icon: Icons.insert_drive_file,
+                      iconSize: iconSize,
+                      text: 'Pick Files',
+                      textSize: textSize,
+                    ),
+                  ),
+                  SizedBox(width: spacing),
+                  Expanded(
+                    child: _buildCardButton(
+                      context,
+                      onTap: () => pickFolder(context),
+                      color: Colors.blue[50],
+                      icon: Icons.folder_open,
+                      iconSize: iconSize,
+                      text: 'Pick Folder (Windows)',
+                      textSize: textSize,
+                    ),
+                  ),
+                ],
+              ),
 
-                // Show number of selected files and clear button
-              ],
-            ),
-            const SizedBox(height: 20),
+            SizedBox(height: spacing * 1.5),
+
+            // --- кількість вибраних файлів ---
             if (selectedPaths.isNotEmpty)
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
                     'Selected ${selectedPaths.length} files',
-                    style: const TextStyle(
-                      fontSize: 16,
+                    style: TextStyle(
+                      fontSize: textSize,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -180,20 +212,24 @@ class PickFilesPage extends StatelessWidget {
                 itemBuilder: (context, index) {
                   return ListTile(
                     leading: const Icon(Icons.insert_drive_file),
-                    title: Text(selectedPaths[index]),
+                    title: Text(
+                      selectedPaths[index],
+                      style: TextStyle(fontSize: textSize),
+                    ),
                   );
                 },
               ),
             ),
 
-            // Start scanning button
+            // --- button "Start Scanning" ---
             Container(
-              margin: EdgeInsets.only(bottom: 20),
+              margin: EdgeInsets.only(bottom: buttonPadding),
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.teal[50],
                   elevation: 3,
+                  padding: EdgeInsets.symmetric(vertical: buttonPadding),
                 ),
                 onPressed: selectedPaths.isEmpty
                     ? null
@@ -204,13 +240,46 @@ class PickFilesPage extends StatelessWidget {
                           arguments: selectedPaths,
                         );
                       },
-                child: const Text(
+                child: Text(
                   'Start Scanning',
-                  style: TextStyle(color: Colors.black),
+                  style: TextStyle(color: Colors.black, fontSize: textSize),
                 ),
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCardButton(
+    BuildContext context, {
+    required VoidCallback onTap,
+    required Color? color,
+    required IconData icon,
+    required double iconSize,
+    required String text,
+    required double textSize,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Card(
+        color: color,
+        elevation: 3,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        child: Padding(
+          padding: EdgeInsets.all(iconSize / 1.4),
+          child: Column(
+            children: [
+              Icon(icon, size: iconSize, color: Colors.teal),
+              const SizedBox(height: 10),
+              Text(
+                text,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: textSize),
+              ),
+            ],
+          ),
         ),
       ),
     );
